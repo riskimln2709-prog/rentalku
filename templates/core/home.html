@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<!-- ===== BANNER ===== -->
+<section class="relative overflow-hidden rounded-[2rem] bg-white border border-slate-200 min-h-[500px]">
+  <div class="absolute inset-0"
+       style="background-image:url('{% static 'img/hero.jpg' %}');background-size:cover;background-position:right center"></div>
+  <!-- lapisan putih tipis hanya di HP, supaya teks terbaca -->
+  <div class="absolute inset-0 bg-white/75 md:hidden"></div>
+
+  <div class="relative px-6 pt-36 pb-12 md:px-14 md:pt-40 md:pb-16 max-w-xl text-slate-900">
+    <h1 class="text-5xl md:text-7xl font-extrabold leading-[1.02]">
+      Mobil siap,<br>
+      <span class="bg-gradient-to-r from-indigo-600 to-fuchsia-600 bg-clip-text text-transparent">tinggal jalan.</span>
+    </h1>
+    <p class="mt-5 text-lg text-slate-600 max-w-md">
+      Pilih mobil, tentukan tanggal, harga total langsung jelas. Dengan atau tanpa sopir.
+    </p>
+
+    <div class="mt-8 flex flex-wrap gap-x-8 gap-y-4">
+      <div class="flex items-center gap-3">
+        <span class="grid place-items-center w-11 h-11 rounded-xl bg-indigo-50 border border-indigo-100 text-xl">🏷️</span>
+        <div class="text-sm leading-tight"><p class="font-bold">Tanpa biaya tersembunyi</p><p class="text-slate-500">Harga transparan</p></div>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="grid place-items-center w-11 h-11 rounded-xl bg-indigo-50 border border-indigo-100 text-xl">↩️</span>
+        <div class="text-sm leading-tight"><p class="font-bold">Bisa dibatalkan</p><p class="text-slate-500">Selama masih menunggu</p></div>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="grid place-items-center w-11 h-11 rounded-xl bg-indigo-50 border border-indigo-100 text-xl">🎧</span>
+        <div class="text-sm leading-tight"><p class="font-bold">Bantuan 24 jam</p><p class="text-slate-500">Kami siap membantu</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ARMADA ===== -->
+<div id="armada" class="scroll-mt-28 mt-16 mb-7 flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <p class="text-sm font-bold tracking-widest text-indigo-600">ARMADA KAMI</p>
+    <h2 class="text-3xl md:text-4xl font-extrabold mt-1">Pilih mobil favoritmu</h2>
+  </div>
+  <div class="flex gap-2 flex-wrap">
+    <a href="{% url 'home' %}#armada"
+       class="px-4 py-2 rounded-full text-sm border {% if not cat %}bg-slate-900 text-white border-slate-900{% else %}bg-white border-slate-300 hover:border-slate-500{% endif %}">Semua</a>
+    {% for c in cats %}
+    <a href="?k={{ c }}#armada"
+       class="px-4 py-2 rounded-full text-sm border {% if cat == c %}bg-slate-900 text-white border-slate-900{% else %}bg-white border-slate-300 hover:border-slate-500{% endif %}">{{ c }}</a>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+  {% for car in cars %}
+  <a href="{% url 'car_detail' car.pk %}"
+     class="group block bg-white rounded-3xl border border-slate-200 overflow-hidden hover:shadow-2xl hover:shadow-indigo-500/15 hover:-translate-y-1 transition duration-300">
+
+    <div class="relative h-48 bg-gradient-to-br from-indigo-50 to-white flex items-center justify-center overflow-hidden
+                [&_img]:transition [&_img]:duration-500 group-hover:[&_img]:scale-105 [&_svg]:transition [&_svg]:duration-500 group-hover:[&_svg]:scale-105">
+      {% include 'core/_art.html' %}
+      <span class="absolute top-4 left-4 rounded-full bg-white/90 backdrop-blur border border-slate-200 px-3 py-1 text-xs font-bold">{{ car.category }}</span>
+      <span class="absolute top-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 text-emerald-700 px-3 py-1 text-xs font-bold">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Tersedia
+      </span>
+    </div>
+
+    <div class="p-6">
+      <h3 class="text-xl font-bold">{{ car.name }}</h3>
+      <div class="mt-3 flex flex-wrap gap-2 text-xs font-medium text-slate-600">
+        <span class="rounded-lg bg-slate-100 px-2.5 py-1">👥 {{ car.seats }} kursi</span>
+        <span class="rounded-lg bg-slate-100 px-2.5 py-1">⚙️ {{ car.transmission }}</span>
+      </div>
+      <div class="mt-5 pt-5 border-t border-dashed border-slate-200 flex items-center justify-between">
+        <p class="logo text-2xl font-extrabold">Rp{{ car.price_per_day }}<span class="text-sm font-normal text-slate-500"> /hari</span></p>
+        <span class="grid place-items-center w-10 h-10 rounded-full bg-slate-900 text-white group-hover:bg-indigo-600 group-hover:translate-x-1 transition">→</span>
+      </div>
+    </div>
+  </a>
+  {% empty %}
+  <p class="text-slate-500 sm:col-span-2 lg:col-span-3">Belum ada mobil tersedia.</p>
+  {% endfor %}
+</div>
+
+<!-- ===== CARA SEWA ===== -->
+<section class="mt-24">
+  <p class="text-sm font-bold tracking-widest text-indigo-600">CARA SEWA</p>
+  <h2 class="text-3xl md:text-4xl font-extrabold mt-1 max-w-xl">Empat langkah, langsung berangkat</h2>
+
+  <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <div class="relative bg-white rounded-3xl border border-slate-200 p-6 overflow-hidden">
+      <span class="logo absolute -top-3 right-3 text-8xl font-extrabold text-indigo-50 select-none">1</span>
+      <p class="relative text-3xl">🚗</p>
+      <h3 class="relative mt-4 text-lg font-bold">Pilih mobil</h3>
+      <p class="relative mt-1 text-sm text-slate-600">Lihat armada dan pilih yang cocok dengan kebutuhanmu.</p>
+    </div>
+    <div class="relative bg-white rounded-3xl border border-slate-200 p-6 overflow-hidden">
+      <span class="logo absolute -top-3 right-3 text-8xl font-extrabold text-indigo-50 select-none">2</span>
+      <p class="relative text-3xl">📅</p>
+      <h3 class="relative mt-4 text-lg font-bold">Tentukan tanggal</h3>
+      <p class="relative mt-1 text-sm text-slate-600">Isi tanggal sewa, total harga langsung muncul.</p>
+    </div>
+    <div class="relative bg-white rounded-3xl border border-slate-200 p-6 overflow-hidden">
+      <span class="logo absolute -top-3 right-3 text-8xl font-extrabold text-indigo-50 select-none">3</span>
+      <p class="relative text-3xl">💬</p>
+      <h3 class="relative mt-4 text-lg font-bold">Konfirmasi</h3>
+      <p class="relative mt-1 text-sm text-slate-600">Admin mengecek pesananmu, bisa langsung via WhatsApp.</p>
+    </div>
+    <div class="relative bg-white rounded-3xl border border-slate-200 p-6 overflow-hidden">
+      <span class="logo absolute -top-3 right-3 text-8xl font-extrabold text-indigo-50 select-none">4</span>
+      <p class="relative text-3xl">🔑</p>
+      <h3 class="relative mt-4 text-lg font-bold">Ambil dan jalan</h3>
+      <p class="relative mt-1 text-sm text-slate-600">Bawa KTP dan SIM, cek unit bersama, lalu berangkat.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== KENAPA PILIH KAMI ===== -->
+<section class="mt-24">
+  <p class="text-sm font-bold tracking-widest text-indigo-600">KENAPA RENTALKU</p>
+  <h2 class="text-3xl md:text-4xl font-extrabold mt-1 max-w-xl">Sewa mobil yang bikin tenang</h2>
+
+  <div class="mt-10 grid md:grid-cols-3 gap-5">
+    <div class="md:col-span-2 rounded-3xl bg-slate-900 text-white p-8 relative overflow-hidden">
+      <div class="absolute -right-16 -bottom-16 w-72 h-72 rounded-full bg-indigo-600/40 blur-3xl"></div>
+      <p class="relative text-4xl">💸</p>
+      <h3 class="relative mt-4 text-2xl font-extrabold">Harga jelas dari awal</h3>
+      <p class="relative mt-2 text-slate-300 max-w-md">Total yang kamu lihat di form adalah total yang kamu bayar. Tidak ada biaya tambahan saat pengambilan.</p>
+    </div>
+    <div class="rounded-3xl bg-indigo-600 text-white p-8">
+      <p class="text-4xl">🛠️</p>
+      <h3 class="mt-4 text-2xl font-extrabold">Unit terawat</h3>
+      <p class="mt-2 text-indigo-100">Setiap mobil dicek dan dibersihkan sebelum diserahkan.</p>
+    </div>
+    <div class="rounded-3xl bg-white border border-slate-200 p-8">
+      <p class="text-4xl">🧑‍✈️</p>
+      <h3 class="mt-4 text-xl font-extrabold">Dengan atau tanpa sopir</h3>
+      <p class="mt-2 text-slate-600">Pilih sendiri sesuai rencana perjalananmu.</p>
+    </div>
+    <div class="rounded-3xl bg-white border border-slate-200 p-8">
+      <p class="text-4xl">🆘</p>
+      <h3 class="mt-4 text-xl font-extrabold">Bantuan 24 jam</h3>
+      <p class="mt-2 text-slate-600">Ban bocor atau mogok, hubungi kami kapan saja.</p>
+    </div>
+    <div class="rounded-3xl bg-white border border-slate-200 p-8">
+      <p class="text-4xl">📲</p>
+      <h3 class="mt-4 text-xl font-extrabold">Pesan dari HP</h3>
+      <p class="mt-2 text-slate-600">Semua bisa dilakukan dari ponsel, kapan pun kamu mau.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FAQ ===== -->
+<section class="mt-24 grid lg:grid-cols-[.8fr_1.2fr] gap-10">
+  <div>
+    <p class="text-sm font-bold tracking-widest text-indigo-600">FAQ</p>
+    <h2 class="text-3xl md:text-4xl font-extrabold mt-1">Pertanyaan yang sering muncul</h2>
+    <p class="mt-3 text-slate-600">Belum ketemu jawabannya? Tanya langsung ke admin lewat WhatsApp.</p>
+  </div>
+  <div class="space-y-3">
+    <details class="group rounded-2xl bg-white border border-slate-200 p-5 open:shadow-md">
+      <summary class="flex justify-between items-center cursor-pointer font-bold list-none">Dokumen apa yang harus dibawa? <span class="text-indigo-600 group-open:rotate-45 transition text-xl">+</span></summary>
+      <p class="mt-3 text-slate-600">KTP dan SIM A yang masih berlaku. Untuk layanan dengan sopir, cukup KTP.</p>
+    </details>
+    <details class="group rounded-2xl bg-white border border-slate-200 p-5 open:shadow-md">
+      <summary class="flex justify-between items-center cursor-pointer font-bold list-none">Apakah ada batas jarak tempuh? <span class="text-indigo-600 group-open:rotate-45 transition text-xl">+</span></summary>
+      <p class="mt-3 text-slate-600">Tidak ada batas untuk dalam provinsi. Untuk luar provinsi, kabari admin lebih dulu.</p>
+    </details>
+    <details class="group rounded-2xl bg-white border border-slate-200 p-5 open:shadow-md">
+      <summary class="flex justify-between items-center cursor-pointer font-bold list-none">Bagaimana jika ingin membatalkan? <span class="text-indigo-600 group-open:rotate-45 transition text-xl">+</span></summary>
+      <p class="mt-3 text-slate-600">Pesanan yang masih berstatus Menunggu bisa kamu batalkan sendiri dari halaman Pesanan saya.</p>
+    </details>
+    <details class="group rounded-2xl bg-white border border-slate-200 p-5 open:shadow-md">
+      <summary class="flex justify-between items-center cursor-pointer font-bold list-none">Bagaimana dengan bahan bakar? <span class="text-indigo-600 group-open:rotate-45 transition text-xl">+</span></summary>
+      <p class="mt-3 text-slate-600">Mobil diserahkan dengan tangki terisi. Mohon dikembalikan dengan kondisi yang sama.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ===== CTA ===== -->
+<section class="mt-24 relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-indigo-600 to-violet-700 text-white text-center px-6 py-14">
+  <div class="absolute -top-20 -left-20 w-72 h-72 rounded-full bg-white/10 blur-2xl"></div>
+  <h2 class="relative text-3xl md:text-5xl font-extrabold">Siap berangkat akhir pekan ini?</h2>
+  <p class="relative mt-3 text-indigo-100">Pilih mobilnya sekarang, selesai dalam hitungan menit.</p>
+  <a href="#armada" class="relative inline-block mt-7 rounded-xl bg-white text-indigo-700 font-bold px-7 py-3 hover:bg-indigo-50 transition">Pilih mobil sekarang</a>
+</section>
+
+{% endblock %}

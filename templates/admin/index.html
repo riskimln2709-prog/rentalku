@@ -1,0 +1,129 @@
+{% extends "admin/index.html" %}
+
+{% block breadcrumbs %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block sidebar %}{% endblock %}
+
+{% block content %}
+<div id="content-main">
+
+  <!-- Banner -->
+  <div class="rc-hero">
+    <div>
+      <small>{{ today|date:"l, j F Y" }}</small>
+      <h2>Halo, {{ request.user.get_username }} 👋</h2>
+      <p>Ada <strong>{{ stats.pending }}</strong> pesanan menunggu konfirmasi dan <strong>{{ stats.active }}</strong> pesanan aktif.</p>
+    </div>
+    <div class="rc-actions">
+      <a class="rc-btn" href="{% url 'admin:core_car_add' %}">+ Tambah mobil</a>
+      <a class="rc-btn ghost" href="{% url 'admin:core_booking_changelist' %}?status__exact=pending">Cek pesanan</a>
+      <a class="rc-btn ghost" href="/" target="_blank">Lihat situs</a>
+    </div>
+  </div>
+
+  <!-- Kartu ringkasan -->
+  <div class="rc-cards">
+    <div class="rc-card c1">
+      <div class="rc-ic">💰</div>
+      <span>Pendapatan (berjalan + selesai)</span>
+      <strong>Rp{{ stats.revenue }}</strong>
+    </div>
+    <a class="rc-card c2" href="{% url 'admin:core_booking_changelist' %}?status__exact=pending">
+      <div class="rc-ic">⏳</div>
+      <span>Menunggu konfirmasi</span>
+      <strong>{{ stats.pending }}</strong>
+    </a>
+    <a class="rc-card c3" href="{% url 'admin:core_booking_changelist' %}">
+      <div class="rc-ic">📋</div>
+      <span>Pesanan aktif</span>
+      <strong>{{ stats.active }}</strong>
+    </a>
+    <a class="rc-card c4" href="{% url 'admin:core_car_changelist' %}">
+      <div class="rc-ic">🚗</div>
+      <span>Mobil tersedia</span>
+      <strong>{{ stats.cars_free }} / {{ stats.cars_all }}</strong>
+    </a>
+  </div>
+
+  <!-- Grafik + status -->
+  <div class="rc-grid">
+    <div class="rc-panel">
+      <h3>Nilai pesanan 7 hari terakhir</h3>
+      <p class="sub">Total Rp{{ chart_total }} (tidak termasuk yang dibatalkan)</p>
+      <div class="rc-chart">
+        {% for c in chart %}
+        <div class="rc-col" title="{{ c.label }}: Rp{{ c.value }}">
+          <div class="rc-val">{{ c.short }}</div>
+          <div class="rc-bar {% if not c.value %}zero{% endif %}" style="height:{{ c.h }}%"></div>
+          <div class="rc-lbl">{{ c.label }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="rc-panel">
+      <h3>Status pesanan</h3>
+      <p class="sub">{{ stats.total }} pesanan seluruhnya</p>
+      {% for s in status_rows %}
+      <div class="rc-row">
+        <div class="t"><span>{{ s.label }}</span><strong>{{ s.n }}</strong></div>
+        <div class="rc-track"><div class="rc-fill f-{{ s.key }}" style="width:{{ s.pct }}%"></div></div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Pesanan terbaru + terpopuler -->
+  <div class="rc-grid">
+    <div class="rc-panel">
+      <h3>Pesanan terbaru</h3>
+      <p class="sub">Klik nama penyewa untuk membuka detail.</p>
+      <div class="rc-scroll">
+        <table>
+          <thead><tr><th>Penyewa</th><th>Mobil</th><th>Tanggal</th><th>Total</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for b in recent %}
+            <tr>
+              <td><a href="{% url 'admin:core_booking_change' b.pk %}">{{ b.user.username }}</a></td>
+              <td>{{ b.car.name }}</td>
+              <td class="nw">{{ b.start_date|date:"j M" }} – {{ b.end_date|date:"j M Y" }}</td>
+              <td class="nw">Rp{{ b.total_price }}</td>
+              <td><span class="rc-badge s-{{ b.status }}">{{ b.get_status_display }}</span></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="rc-empty">Belum ada pesanan.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="rc-panel">
+      <h3>Mobil terpopuler</h3>
+      <p class="sub">Berdasarkan jumlah pesanan</p>
+      {% for t in top_cars %}
+      <div class="rc-row">
+        <div class="t"><span>{{ t.name }}</span><strong>{{ t.n }}x</strong></div>
+        <div class="rc-track"><div class="rc-fill" style="width:{{ t.pct }}%"></div></div>
+      </div>
+      {% empty %}
+      <p class="rc-empty">Belum ada data.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Kelola data -->
+  <div class="rc-panel rc-full">
+    <h3>Kelola data</h3>
+    <div class="rc-manage">
+      {% for app in app_list %}{% for model in app.models %}
+      <div class="rc-m">
+        {% if model.admin_url %}<a class="n" href="{{ model.admin_url }}">{{ model.name }}</a>{% else %}<span class="n">{{ model.name }}</span>{% endif %}
+        {% if model.add_url %}<a class="a" href="{{ model.add_url }}">+ Tambah</a>{% endif %}
+      </div>
+      {% endfor %}{% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

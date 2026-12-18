@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}RENTALKU – Rental Mobil{% endblock %}</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: { extend: {
+      keyframes: { float: { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-14px)' } } },
+      animation: { float: 'float 5s ease-in-out infinite' }
+    } }
+  }
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'DM Sans', sans-serif; }
+  h1, h2, h3, .logo { font-family: 'Bricolage Grotesque', sans-serif; letter-spacing: -.02em; }
+  @media (prefers-reduced-motion: reduce) { .animate-float { animation: none; } }
+</style>
+</head>
+<body class="bg-slate-100 text-slate-900 antialiased">
+
+<!-- Navbar melayang -->
+<header class="sticky top-3 z-20 px-3">
+  <div class="max-w-6xl mx-auto h-16 px-5 flex items-center justify-between rounded-2xl bg-white/80 backdrop-blur-xl border border-white shadow-lg shadow-indigo-500/10">
+    <a href="{% url 'home' %}" class="logo text-2xl font-extrabold">RENTALKU<span class="text-indigo-600">.</span></a>
+    <nav class="flex items-center gap-5 text-sm font-medium text-slate-600">
+      <a href="{% url 'home' %}#armada" class="hidden sm:block hover:text-slate-900">Armada</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'my_bookings' %}" class="hover:text-slate-900">Pesanan saya</a>
+        {% if user.is_staff %}<a href="/admin/" class="hover:text-slate-900">Admin</a>{% endif %}
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button class="rounded-xl bg-slate-900 text-white px-4 py-2 hover:bg-slate-700">Keluar ({{ user.username }})</button>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}" class="hover:text-slate-900">Masuk</a>
+        <a href="{% url 'register' %}" class="rounded-xl bg-indigo-600 text-white px-4 py-2 hover:bg-indigo-700">Daftar</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-5 py-8">
+  {% for m in messages %}
+    <div class="mb-5 rounded-2xl bg-indigo-50 border border-indigo-100 text-indigo-800 px-4 py-3">{{ m }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+
+<!-- Footer -->
+<footer class="mt-16 bg-slate-900 text-slate-400">
+  <div class="max-w-6xl mx-auto px-5 py-12 grid sm:grid-cols-3 gap-8 text-sm">
+    <div>
+      <p class="logo text-2xl font-extrabold text-white">RENTALKU<span class="text-indigo-400">.</span></p>
+      <p class="mt-3 max-w-xs">Sewa mobil harian dengan harga jelas, unit terawat, dan proses pesan yang singkat.</p>
+    </div>
+    <div>
+      <p class="font-bold text-white mb-3">Menu</p>
+      <ul class="space-y-2">
+        <li><a href="{% url 'home' %}#armada" class="hover:text-white">Armada</a></li>
+        <li><a href="{% url 'my_bookings' %}" class="hover:text-white">Pesanan saya</a></li>
+        <li><a href="{% url 'login' %}" class="hover:text-white">Masuk</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="font-bold text-white mb-3">Kontak</p>
+      <ul class="space-y-2">
+        <li>Banda Aceh</li>
+        <li>WhatsApp: 0812-0000-0000</li>
+        <li>Buka setiap hari, 07.00–22.00</li>
+      </ul>
+    </div>
+  </div>
+  <div class="border-t border-slate-800 py-5 text-center text-xs">© 2026 RENTALKU. Semua hak dilindungi.</div>
+</footer>
+
+</body>
+</html>

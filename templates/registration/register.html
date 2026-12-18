@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Daftar akun{% endblock %}
+
+{% block content %}
+<form method="post" class="max-w-md mx-auto bg-white rounded-2xl border border-slate-200 p-8 space-y-4">
+  {% csrf_token %}
+  <h1 class="text-3xl font-extrabold">Daftar akun</h1>
+
+  {% for f in form %}
+  <div>
+    <label class="block text-sm font-medium mb-1">{{ f.label }}</label>
+    {{ f }}
+    {% if f.errors %}<div class="text-sm text-red-600 mt-1">{{ f.errors }}</div>{% endif %}
+  </div>
+  {% endfor %}
+
+  <button class="w-full bg-indigo-600 text-white font-bold rounded-xl py-3 hover:bg-indigo-700">Daftar</button>
+  <p class="text-sm text-slate-500">
+    Sudah punya akun? <a class="text-indigo-600 underline" href="{% url 'login' %}">Masuk</a>
+  </p>
+</form>
+{% endblock %}

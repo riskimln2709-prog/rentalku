@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load l10n %}
+{% block title %}{{ car.name }}{% endblock %}
+
+{% block content %}
+<div class="grid md:grid-cols-2 gap-8">
+
+  <!-- Kiri: info mobil -->
+  <div>
+    <div class="h-64 bg-indigo-50 rounded-2xl flex items-center justify-center overflow-hidden">
+      {% include 'core/_art.html' %}
+    </div>
+    <h1 class="text-4xl font-extrabold mt-6">{{ car.name }}</h1>
+    <p class="text-slate-600 mt-2">{{ car.category }} · {{ car.seats }} kursi · {{ car.transmission }}</p>
+    <p class="mt-4 text-3xl font-extrabold logo">
+      Rp{{ car.price_per_day }}
+      <span class="text-base font-normal text-slate-500">/ hari</span>
+    </p>
+  </div>
+
+  <!-- Kanan: form pesan -->
+  <form method="post" id="bf" class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 self-start">
+    {% csrf_token %}
+    <h2 class="text-2xl font-bold">Pesan mobil ini</h2>
+
+    {% if not user.is_authenticated %}
+    <p class="text-sm bg-amber-50 text-amber-800 rounded-xl px-4 py-3">
+      Kamu perlu masuk dulu untuk memesan.
+      <a class="underline font-medium" href="/akun/login/?next={{ request.path }}">Masuk</a> atau
+      <a class="underline font-medium" href="/daftar/">Daftar</a>
+    </p>
+    {% endif %}
+
+    {% if form.non_field_errors %}
+    <div class="text-sm bg-red-50 text-red-700 rounded-xl px-4 py-3">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    {% for f in form %}
+    <div>
+      {% if f.name == 'with_driver' %}
+        <label class="flex items-center gap-2 text-sm">{{ f }} Dengan sopir (+Rp{{ driver_fee }}/hari)</label>
+      {% else %}
+        <label class="block text-sm font-medium mb-1">{{ f.label }}</label>
+        {{ f }}
+      {% endif %}
+      {% if f.errors %}<div class="text-sm text-red-600 mt-1">{{ f.errors }}</div>{% endif %}
+    </div>
+    {% endfor %}
+
+    <div class="flex justify-between items-baseline border-t border-dashed pt-4">
+      <span id="dd" class="text-slate-500 text-sm">1 hari</span>
+      <strong id="tt" class="text-2xl logo"></strong>
+    </div>
+
+    <button class="w-full bg-indigo-600 text-white font-bold rounded-xl py-3 hover:bg-indigo-700">
+      Kirim pesanan
+    </button>
+  </form>
+</div>
+
+<script>
+  // Estimasi harga langsung (hanya tampilan; total asli dihitung server)
+  const P = {{ car.price_per_day|unlocalize }};
+  const D = {{ driver_fee|unlocalize }};
+  const q = n => document.querySelector('[name=' + n + ']');
+  function calc() {
+    const a = new Date(q('start_date').value), b = new Date(q('end_date').value);
+    const d = Math.max(1, Math.round((b - a) / 864e5) || 1);
+    const total = d * (P + (q('with_driver').checked ? D : 0));
+    document.getElementById('dd').textContent = d + ' hari';
+    document.getElementById('tt').textContent = 'Rp' + total.toLocaleString('id-ID');
+  }
+  document.getElementById('bf').addEventListener('input', calc);
+  calc();
+</script>
+{% endblock %}

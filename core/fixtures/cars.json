@@ -1,0 +1,8 @@
+[
+ {"model":"core.car","pk":1,"fields":{"name":"Toyota Avanza","category":"MPV","price_per_day":350000,"seats":7,"transmission":"Manual","is_available":true}},
+ {"model":"core.car","pk":2,"fields":{"name":"Toyota Innova Reborn","category":"MPV","price_per_day":600000,"seats":7,"transmission":"Otomatis","is_available":true}},
+ {"model":"core.car","pk":3,"fields":{"name":"Honda Brio","category":"Sedan","price_per_day":300000,"seats":5,"transmission":"Otomatis","is_available":true}},
+ {"model":"core.car","pk":4,"fields":{"name":"Toyota Vios","category":"Sedan","price_per_day":450000,"seats":5,"transmission":"Otomatis","is_available":true}},
+ {"model":"core.car","pk":5,"fields":{"name":"Toyota Fortuner","category":"SUV","price_per_day":1100000,"seats":7,"transmission":"Otomatis","is_available":true}},
+ {"model":"core.car","pk":6,"fields":{"name":"Mitsubishi Pajero Sport","category":"SUV","price_per_day":1200000,"seats":7,"transmission":"Otomatis","is_available":true}}
+]
